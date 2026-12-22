@@ -1,0 +1,11 @@
+*.log
+*.aux
+*.pt
+*.prototxt
+*.caffemodel
+__pycache__/
+.cv/
+.net/
+research/config/
+research/mpl/
+build/
