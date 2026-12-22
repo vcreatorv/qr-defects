@@ -1,0 +1,6 @@
+numpy==2.3.5
+opencv-contrib-python-headless==4.11.0.86
+zxing-cpp==3.2.2
+qrcode==8.2
+reportlab==4.4.10
+Pillow==13.0.0
