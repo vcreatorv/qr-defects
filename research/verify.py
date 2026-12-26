@@ -27,4 +27,24 @@ for f,n in [('angle/',394),('label/',391)]:
 h=rows('holdout/results.csv')
 assert total(h,'zxing refined cascade wrong_cascade reserve')==[300,400,400,0,100]
 assert len(set(i['text'] for i in rows('holdout/index.csv')) | set(i['text'] for i in r))==200
-print('OK. 6200 кадров, 200 сообщений. Таблицы I–VI согласованы с журналами.')
+# Таблица III и разбор всех отказов после обнаружения.
+marker = [x for x in r if x['zone'] in ('TL','TR','BL')]
+other = [x for x in r if x['zone'] not in ('TL','TR','BL')]
+methods = 'cv yolo_decode exact_corners wechat zxing'
+assert len(marker)==1800 and total(marker,methods)==[10,1800,1800,0,0]
+assert len(other)==2400 and total(other,methods)==[2153,2200,2200,2400,2400]
+assert all(x['cv']<=x['yolo_decode']==x['exact_corners'] for x in r)
+assert all(x['wechat']==x['zxing'] for x in r)
+failed = [x for x in r if x['cv_box']=='1' and x['cv']=='0']
+assert len(failed)==639
+assert sum(x['zone'] in ('TL','TR','BL') and x['exact_corners']=='1' for x in failed)==441
+assert sum(x['zone']=='0' and x['version'] in ('3','5') and x['exact_corners']=='0'
+           and x['zxing']=='1' for x in failed)==198
+# Таблица VII. Сопряжённые результаты на одних и тех же этикетках.
+paired=Counter()
+for z,b in zip(rows('label/independent.csv'),rows('label/refine.csv'),strict=True):
+    assert (z['row'],z['angle'])==(b['row'],b['angle'])
+    paired[(z['exact_zxing'],b['in_box'],b['zone'])]+=1
+assert paired==Counter({('1','1','none'):200,('1','1','C'):200,('0','1','TL'):200,('1','0','0'):200})
+assert all(x['reserve']==str(int(x['condition']=='black_TL')) for x in h)
+print('OK. 6200 кадров, 200 сообщений. Таблицы I–VIII согласованы с журналами.')
